@@ -35,9 +35,12 @@ def table_sql(table: Table) -> str:
             f"CREATE TABLE {table.name} (\n{body}\n);")
 
 
+def build_statements(tables: tuple[Table, ...] = TABLES) -> list[str]:
+    """Отдельные SQL-операторы схемы; выполняются по одному."""
+    return [table_sql(t) for t in tables] + list(EXTRA_SQL)
+
+
 def build_ddl(tables: tuple[Table, ...] = TABLES) -> str:
     header = ("-- Физическая модель ИС «Мультиагентная система для планирования организации малого бизнеса»\n"
-              "-- СУБД: PostgreSQL 18. Сгенерировано из src/is_design/schema_spec.py.\n")
-    statements = [table_sql(t) for t in tables]
-    statements.extend(EXTRA_SQL)
-    return header + "\n\n".join(statements) + "\n"
+              "-- СУБД: PostgreSQL. Сгенерировано из src/is_design/schema_spec.py.\n")
+    return header + "\n\n".join(build_statements(tables)) + "\n"

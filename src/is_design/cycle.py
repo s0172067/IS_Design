@@ -45,3 +45,21 @@ def run_cycle(gate: ConsentGate, connection: str, now: datetime, today: date,
                 + check_cash(forecast)
                 + check_load(data.load_by_member))
     return CycleResult(schedule, length, forecast, preliminary, findings)
+
+
+def run_cycle_db(db, gate: ConsentGate, connection: str, now: datetime, today: date,
+                 project_id: int, week_start: date, horizon: int = 3) -> CycleResult:
+    """Цикл над данными PostgreSQL: читает задачи, денежный поток, обязательства и загрузку,
+    выполняет расчеты и сохраняет прогноз в cashflow_forecast."""
+    project_due, contract_deadline = db.load_project_deadlines(project_id)
+    data = CycleInput(
+        tasks=db.load_plan_tasks(project_id),
+        cash_history=db.load_cash_history(project_id),
+        obligations=db.load_obligations(),
+        project_due=project_due,
+        contract_deadline=contract_deadline,
+        load_by_member=db.load_member_loads(week_start),
+    )
+    result = run_cycle(gate, connection, now, today, data, horizon)
+    db.save_forecast(project_id, result.forecast, result.preliminary, today.replace(day=1))
+    return result

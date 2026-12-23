@@ -1,5 +1,5 @@
 -- Физическая модель ИС «Мультиагентная система для планирования организации малого бизнеса»
--- СУБД: PostgreSQL 18. Сгенерировано из src/is_design/schema_spec.py.
+-- СУБД: PostgreSQL. Сгенерировано из src/is_design/schema_spec.py.
 -- Клиент: Заказчик или внутренний продукт
 CREATE TABLE client (
     id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
