@@ -40,6 +40,26 @@ class DatabaseTests(unittest.TestCase):
         cls.conn.commit()
         cls.conn.close()
 
+    def test_risks_and_scenarios(self):
+        from is_design.scenarios import Lever, Metrics, generate_variants, score_variants
+        client = self.db.insert("client", name="Риски")
+        project = self.db.insert("project", code=f"R-{self.schema}", name="Риски", client_id=client,
+                                 start_date=date(2027, 1, 1), due_date=date(2027, 6, 1),
+                                 budget=100000, labor_hours=100)
+        self.db.insert("risk", project_id=project, description="уход ключевого разработчика",
+                       category="R", probability=2, impact=3)
+        risks = self.db.load_risks(project)
+        self.assertEqual(len(risks), 1)
+        self.assertEqual(risks[0].level, "высокий")
+        variants = score_variants(generate_variants(
+            Metrics(days=60, cost=1000000, risk=6, load=0.9),
+            [Lever("найм", delta_days=-10, delta_cost=300000, delta_load=-0.3),
+             Lever("новое направление", delta_days=15, delta_cost=100000, delta_risk=2, delta_load=0.4)]))
+        self.db.save_scenarios(project, variants)
+        with self.conn.cursor() as cur:
+            cur.execute("SELECT count(*) FROM scenario WHERE project_id = %s", (project,))
+            self.assertEqual(cur.fetchone()[0], len(variants))
+
     def test_schema_has_17_tables(self):
         with self.conn.cursor() as cur:
             cur.execute("SELECT count(*) FROM information_schema.tables WHERE table_schema = %s "

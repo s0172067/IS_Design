@@ -42,7 +42,7 @@ def spent_hours(rows: list[TimeRow]) -> dict[str, float]:
 
 
 def discrepancies(estimates: dict[str, float], rows: list[TimeRow],
-                  tolerance: float = 0.2) -> list[Discrepancy]:
+                  tolerance: float = DEFAULT_TOLERANCE) -> list[Discrepancy]:
     """Задачи, у которых факт превышает оценку больше чем на tolerance (по умолчанию 20%)."""
     result = []
     for task, spent in sorted(spent_hours(rows).items()):

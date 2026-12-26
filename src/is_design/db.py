@@ -19,6 +19,7 @@ from is_design.consent import AuditEvent, Consent
 from is_design.ddl import build_statements
 from is_design.forecast import ForecastPoint
 from is_design.planning import PlanTask
+from is_design.scenarios import RiskItem, Variant
 
 DSN_ENV = "IS_DESIGN_DSN"
 
@@ -127,6 +128,21 @@ class Database:
                    WHERE m.is_active AND m.capacity_h_week > 0
                    GROUP BY m.id, m.full_name, m.capacity_h_week""", (week_start, week_start))
             return {name: float(load) for name, load in cur.fetchall() if load is not None}
+
+    def load_risks(self, project_id: int) -> list[RiskItem]:
+        with self.conn.cursor() as cur:
+            cur.execute("SELECT description, probability, impact FROM risk WHERE project_id = %s "
+                        "ORDER BY id", (project_id,))
+            return [RiskItem(d, p, i) for d, p, i in cur.fetchall()]
+
+    def save_scenarios(self, project_id: int, variants: list[Variant]) -> None:
+        with self.conn.cursor() as cur:
+            for v in variants:
+                title = " + ".join(v.levers) if v.levers else "базовый вариант"
+                cur.execute(
+                    "INSERT INTO scenario (project_id, title, score) VALUES (%s, %s, %s)",
+                    (project_id, title, v.score))
+        self.conn.commit()
 
     def add_audit(self, occurred_at: datetime, actor: str, action: str, entity_name: str,
                   entity_id: int | None, details: dict[str, Any]) -> None:
