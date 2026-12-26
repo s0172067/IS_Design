@@ -34,13 +34,20 @@ class CycleResult:
     findings: list[Finding]
 
 
+def _checked_horizon(horizon: int) -> int:
+    """Горизонт прогноза в месяцах: допустимо от 1 до 12 (ограничение таблицы cashflow_forecast)."""
+    if not 1 <= horizon <= 12:
+        raise ValueError("horizon must be between 1 and 12 months")
+    return horizon
+
+
 def run_cycle(gate: ConsentGate, connection: str, now: datetime, today: date,
               data: CycleInput, horizon: int = 3) -> CycleResult:
     """Запускает цикл только при действующем согласии на доступ ядра к данным подключения."""
     gate.check(connection, CORE_AGENT, CORE_SCOPE, now)
     schedule, length = critical_path_schedule(data.tasks)
     if len(data.cash_history) >= 2:
-        forecast, preliminary = holt_forecast(data.cash_history, horizon)
+        forecast, preliminary = holt_forecast(data.cash_history, _checked_horizon(horizon))
     else:
         forecast, preliminary = [], True
     findings = (check_obligations(data.obligations, today)
