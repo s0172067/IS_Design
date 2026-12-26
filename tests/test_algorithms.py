@@ -129,5 +129,15 @@ class ConsolidationTests(unittest.TestCase):
         self.assertEqual(found[0].spent_h, 14)
 
 
+class HorizonTests(unittest.TestCase):
+    def test_horizon_limits(self):
+        from is_design.cycle import _checked_horizon
+        self.assertEqual(_checked_horizon(3), 3)
+        with self.assertRaises(ValueError):
+            _checked_horizon(13)
+        with self.assertRaises(ValueError):
+            _checked_horizon(0)
+
+
 if __name__ == "__main__":
     unittest.main()
