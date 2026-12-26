@@ -72,5 +72,20 @@ class CycleTests(unittest.TestCase):
         self.assertEqual(codes, ["LOAD1", "OBL1"])
 
 
+class ShortHistoryTests(unittest.TestCase):
+    def test_short_history_gives_warning_instead_of_error(self):
+        audit = AuditLog()
+        gate = ConsentGate(audit)
+        consent = gate.request("tracker", "core", CORE_SCOPE, NOW)
+        gate.grant(consent.id, "владелец", NOW + timedelta(days=7), NOW)
+        data = CycleInput(tasks=[PlanTask(1, 8)], cash_history=[100.0],
+                          obligations=[], project_due=date(2027, 3, 1),
+                          contract_deadline=date(2027, 4, 1))
+        result = run_cycle(gate, "tracker", NOW, date(2027, 1, 10), data)
+        self.assertEqual(result.forecast, [])
+        self.assertTrue(result.preliminary)
+        self.assertEqual([f.code for f in result.findings], ["CASH0"])
+
+
 if __name__ == "__main__":
     unittest.main()

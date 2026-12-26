@@ -6,7 +6,7 @@ from dataclasses import dataclass, field
 from datetime import date, datetime
 
 from is_design.compliance import (Finding, Obligation, check_cash, check_deadline,
-                                  check_load, check_obligations)
+                                  check_history, check_load, check_obligations)
 from is_design.consent import ConsentGate
 from is_design.forecast import ForecastPoint, holt_forecast
 from is_design.planning import PlanTask, ScheduleItem, critical_path_schedule
@@ -39,10 +39,14 @@ def run_cycle(gate: ConsentGate, connection: str, now: datetime, today: date,
     """Запускает цикл только при действующем согласии на доступ ядра к данным подключения."""
     gate.check(connection, CORE_AGENT, CORE_SCOPE, now)
     schedule, length = critical_path_schedule(data.tasks)
-    forecast, preliminary = holt_forecast(data.cash_history, horizon)
+    if len(data.cash_history) >= 2:
+        forecast, preliminary = holt_forecast(data.cash_history, horizon)
+    else:
+        forecast, preliminary = [], True
     findings = (check_obligations(data.obligations, today)
                 + check_deadline(data.project_due, data.contract_deadline)
                 + check_cash(forecast)
+                + check_history(len(data.cash_history))
                 + check_load(data.load_by_member))
     return CycleResult(schedule, length, forecast, preliminary, findings)
 
