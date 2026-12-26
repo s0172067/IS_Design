@@ -5,6 +5,8 @@ from __future__ import annotations
 from dataclasses import dataclass
 from datetime import date
 
+DEFAULT_TOLERANCE = 0.2
+
 
 @dataclass(frozen=True)
 class TimeRow:
