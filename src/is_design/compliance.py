@@ -48,6 +48,13 @@ def check_cash(forecast: list[ForecastPoint]) -> list[Finding]:
     return []
 
 
+def check_history(cash_history_len: int) -> list[Finding]:
+    """CASH0: истории меньше двух периодов, прогноз не построен."""
+    if cash_history_len < 2:
+        return [Finding("warning", "CASH0", "истории денежного потока меньше двух периодов, прогноз не построен")]
+    return []
+
+
 def check_load(load_by_member: dict[str, float]) -> list[Finding]:
     """LOAD1: коэффициент загрузки исполнителя выше 1."""
     return [
